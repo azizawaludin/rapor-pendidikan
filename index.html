@@ -3,132 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Observatorium Pendidikan Indonesia (PAUD–SMA/SMK/MA) — Rapor Publik AN (2021–2025)</title>
+  <title>Rapor Pendidikan Indonesia — Data Publik Asesmen Nasional (2021–2025)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
-      --bg-paper: #FAF9F7;
+      --bg-paper: #F3F5F9;
       --bg-surface: #FFFFFF;
-      --ink: #1C1917;
-      --ink-muted: #57534E;
-      --hairline: #E7E5E4;
+      --bg-elevated: #F8FAFC;
+      --ink: #0F172A;
+      --ink-muted: #526074;
+      --hairline: rgba(15, 23, 42, 0.08);
       --indigo: #9B1C26;
       --indigo-mid: #7A141D;
+      --accent-primary: #9B1C26;
+      --accent-glow: rgba(155, 28, 38, 0.16);
       --terracotta: #C84B31;
-      --teal: #292524;
-      --ochre: #A16207;
+      --teal: #0F766E;
+      --ochre: #B45309;
+      --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius-card: 18px;
+    }
+    html[data-theme="dark"] {
+      --bg-paper: #090D16;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --ink: #F1F5F9;
+      --ink-muted: #94A3B8;
+      --hairline: rgba(148, 163, 184, 0.14);
+      --indigo: #818CF8;
+      --indigo-mid: #6366F1;
+      --accent-primary: #6366F1;
+      --accent-glow: rgba(99, 102, 241, 0.32);
+      --terracotta: #FB7185;
+      --teal: #2DD4BF;
+      --ochre: #FBBF24;
+      --card-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
     html, body {
       background-color: var(--bg-paper);
       color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body {
+      background-image:
+        radial-gradient(at 12% 0%, rgba(155, 28, 38, 0.06) 0px, transparent 42%),
+        radial-gradient(at 88% 0%, rgba(99, 102, 241, 0.07) 0px, transparent 44%);
+      background-attachment: fixed;
+    }
+    html[data-theme="dark"] body {
+      background-image:
+        radial-gradient(at 14% 0%, rgba(99, 102, 241, 0.20) 0px, transparent 46%),
+        radial-gradient(at 86% 2%, rgba(34, 211, 238, 0.13) 0px, transparent 42%),
+        radial-gradient(at 50% 100%, rgba(244, 63, 94, 0.08) 0px, transparent 45%);
     }
     .tnum { font-variant-numeric: tabular-nums; }
     .editorial-card {
       background: var(--bg-surface);
       border: 1px solid var(--hairline);
-      border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    html[data-theme="dark"] .editorial-card {
+      background: linear-gradient(180deg, rgba(22, 30, 49, 0.92) 0%, rgba(15, 21, 36, 0.96) 100%);
+      backdrop-filter: blur(12px);
+    }
+    .dashboard-header {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    html[data-theme="dark"] .dashboard-header {
+      background: rgba(11, 16, 28, 0.84);
+      border-bottom-color: rgba(148, 163, 184, 0.14);
+    }
+    .top-accent-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #9B1C26 0%, #E11D48 45%, #6366F1 100%);
+    }
+    html[data-theme="dark"] .top-accent-bar {
+      background: linear-gradient(90deg, #22D3EE 0%, #6366F1 50%, #EC4899 100%);
+    }
+    .nav-rail {
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    html[data-theme="dark"] .nav-rail {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.14);
     }
     .tab-btn {
-      border-bottom: 2px solid transparent;
+      border-radius: 10px;
+      border-bottom: none;
       color: var(--ink-muted);
-      transition: color 0.15s ease, border-color 0.15s ease;
+      font-weight: 500;
+      padding: 0.5rem 0.9rem !important;
+      transition: all 0.18s ease;
     }
-    .tab-btn:hover { color: var(--ink); }
+    .tab-btn:hover { color: var(--ink); background: rgba(15, 23, 42, 0.05); }
+    html[data-theme="dark"] .tab-btn:hover { color: #F8FAFC; background: rgba(148, 163, 184, 0.12); }
     .tab-btn.active {
-      color: var(--indigo);
-      border-bottom-color: var(--indigo);
+      background: #0F172A;
+      color: #FFFFFF !important;
       font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
-    .pill-btn {
-      border: 1px solid var(--hairline);
-      background: #FFFFFF;
-      color: var(--ink-muted);
-      transition: all 0.15s ease;
+    html[data-theme="dark"] .tab-btn.active {
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.40);
     }
-    .pill-btn:hover { border-color: #A8A29E; color: var(--ink); }
-    .pill-btn.active {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #FFFFFF;
+    .bento-tile {
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.25s ease;
     }
-    .kpi-rule {
-      border-top: 2.5px solid var(--indigo);
-    }
-    .kpi-rule-accent {
-      border-top: 2.5px solid var(--terracotta);
-    }
-    input[type="range"] {
-      accent-color: var(--indigo);
-    }
-    .dumbbell-row:hover {
-      background-color: #F3F1EC;
-    }
-    .school-table-wrap {
-      max-height: 460px;
-      overflow-y: auto;
-    }
-    .prov-path {
-      stroke: #FFFFFF;
-      stroke-width: 0.75;
-      transition: opacity 0.15s ease, stroke-width 0.15s ease;
-      cursor: pointer;
-    }
-    .prov-path:hover {
-      stroke: #111827;
-      stroke-width: 1.4;
-      opacity: 0.92;
-    }
-    .prov-path.zone-dim {
-      opacity: 0.35;
-    }
-    #mapTooltip {
-      position: fixed;
-      pointer-events: none;
-      z-index: 60;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
-    #toast {
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    /* Hide Google Translate default top bar and tooltip clutter */
-    .goog-te-banner-frame.skiptranslate,
-    iframe.goog-te-banner-frame,
-    .VIpgJd-ZVi9od-ORHb-OEVmcd,
-    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
-    #goog-gt-tt,
-    .goog-te-balloon-frame,
-    .goog-tooltip,
-    .goog-tooltip:hover {
-      display: none !important;
-      visibility: hidden !important;
-    }
-    .goog-text-highlight {
-      background: transparent !important;
-      box-shadow: none !important;
-    }
-    body {
-      top: 0 !important;
-    }
-    .lang-picker-wrap select {
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2357534E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.5rem center;
-      padding-right: 1.5rem;
-    }
+    .bento-tile:hover { transform: translateY(-2px); }
+    .bento-mint { background: #E8F6F3; border-color: #C2EAE0; color: #134E4A; }
+    .bento-amber { background: #FEF5D9; border-color: #FDE29B; color: #78350F; }
+    .bento-lavender { background: #EFEAFE; border-color: #D8CCFC; color: #3B0764; }
+    .bento-rose { background: #FDECF0; border-color: #FBCAD5; color: #881337; }
+    html[data-theme="dark"] .bento-mint { background: linear-gradient(145deg, rgba(20, 184, 166, 0.16), rgba(15, 23, 42, 0.65)); border-color: rgba(45, 212, 191, 0.26); color: #CCFBF1; }
+    html[data-theme="dark"] .bento-amber { background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.65)); border-color: rgba(251, 191, 36, 0.26); color: #FEF3C7; }
+    html[data-theme="dark"] .bento-lavender { background: linear-gradient(145deg, rgba(139, 92, 246, 0.18), rgba(15, 23, 42, 0.65)); border-color: rgba(167, 139, 250, 0.28); color: #EDE9FE; }
+    html[data-theme="dark"] .bento-rose { background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), rgba(15, 23, 42, 0.65)); border-color: rgba(251, 113, 133, 0.28); color: #FFE4E6; }
+    html[data-theme="dark"] .bento-tile strong { color: #FFFFFF !important; }
+    .pill-btn { border: 1px solid var(--hairline); background: var(--bg-surface); color: var(--ink-muted); border-radius: 10px; transition: all 0.15s ease; }
+    .pill-btn:hover { border-color: #94A3B8; color: var(--ink); }
+    .pill-btn.active { background: #0F172A; border-color: #0F172A; color: #FFFFFF !important; }
+    html[data-theme="dark"] .pill-btn { background: rgba(30, 41, 59, 0.75); border-color: rgba(148, 163, 184, 0.2); color: #CBD5E1; }
+    html[data-theme="dark"] .pill-btn:hover { border-color: #818CF8; color: #FFFFFF; }
+    html[data-theme="dark"] .pill-btn.active { background: linear-gradient(135deg, #6366F1, #8B5CF6); border-color: transparent; color: #FFFFFF !important; box-shadow: 0 2px 12px rgba(99, 102, 241, 0.35); }
+    .kpi-rule { border-top: 3px solid var(--indigo); }
+    .kpi-rule-accent { border-top: 3px solid var(--terracotta); }
+    input[type="range"] { accent-color: var(--indigo); }
+    .dumbbell-row:hover { background-color: rgba(148, 163, 184, 0.12); }
+    .school-table-wrap { max-height: 460px; overflow-y: auto; }
+    .prov-path { stroke: #FFFFFF; stroke-width: 0.75; transition: opacity 0.15s ease, stroke-width 0.15s ease; cursor: pointer; }
+    html[data-theme="dark"] .prov-path { stroke: #0B1120; }
+    .prov-path:hover { stroke: #0F172A; stroke-width: 1.5; opacity: 0.94; }
+    html[data-theme="dark"] .prov-path:hover { stroke: #38BDF8; }
+    .prov-path.zone-dim { opacity: 0.32; }
+    #mapTooltip { position: fixed; pointer-events: none; z-index: 60; opacity: 0; transition: opacity 0.12s ease; }
+    #toast { transition: opacity 0.2s ease, transform 0.2s ease; }
+    html[data-theme="dark"] .bg-white, html[data-theme="dark"] .bg-white\/95 { background-color: #131B2E !important; }
+    html[data-theme="dark"] .bg-stone-50, html[data-theme="dark"] .bg-stone-50\/70, html[data-theme="dark"] .bg-stone-50\/80, html[data-theme="dark"] .bg-stone-100 { background-color: #182238 !important; }
+    html[data-theme="dark"] .bg-\[\#FDF2F3\] { background-color: rgba(99, 102, 241, 0.16) !important; border-color: rgba(129, 140, 248, 0.4) !important; color: #C7D2FE !important; }
+    html[data-theme="dark"] .text-stone-900, html[data-theme="dark"] .text-stone-800 { color: #F8FAFC !important; }
+    html[data-theme="dark"] .text-stone-700 { color: #CBD5E1 !important; }
+    html[data-theme="dark"] .text-stone-600, html[data-theme="dark"] .text-stone-500 { color: #94A3B8 !important; }
+    html[data-theme="dark"] .text-stone-400 { color: #64748B !important; }
+    html[data-theme="dark"] .text-\[\#292524\] { color: #38BDF8 !important; }
+    html[data-theme="dark"] .text-\[\#9B1C26\] { color: #FB7185 !important; }
+    html[data-theme="dark"] .border-stone-200, html[data-theme="dark"] .border-stone-200\/80, html[data-theme="dark"] .border-stone-300, html[data-theme="dark"] .border-stone-100 { border-color: rgba(148, 163, 184, 0.18) !important; }
+    html[data-theme="dark"] .divide-stone-100 > :not([hidden]) ~ :not([hidden]), html[data-theme="dark"] .divide-stone-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148, 163, 184, 0.14) !important; }
+    html[data-theme="dark"] select, html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="search"] { background-color: #182238 !important; color: #F1F5F9 !important; border-color: rgba(148, 163, 184, 0.24) !important; }
+    html[data-theme="dark"] select option, html[data-theme="dark"] select optgroup { background-color: #0F172A; color: #F1F5F9; }
+    html[data-theme="dark"] .hover\:bg-stone-50:hover, html[data-theme="dark"] .hover\:bg-stone-100:hover { background-color: #21304D !important; }
+    html[data-theme="dark"] pre#rCodeBox { background-color: #0B1120 !important; color: #A5F3FC !important; border-color: rgba(148, 163, 184, 0.2) !important; }
+    html[data-theme="dark"] #btnExportPdf { background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important; box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35); }
+    .goog-te-banner-frame.skiptranslate, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, #goog-gt-tt, .goog-te-balloon-frame, .goog-tooltip, .goog-tooltip:hover { display: none !important; visibility: hidden !important; }
+    .goog-text-highlight { background: transparent !important; box-shadow: none !important; }
+    body { top: 0 !important; }
+    .lang-picker-wrap select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.5rem center; padding-right: 1.5rem; }
   </style>
 </head>
 <body class="min-h-screen">
   <!-- Top Accent Stripe (Merah di atas Putih) -->
-  <div class="h-[3px] bg-[#9B1C26] w-full"></div>
+  <div class="top-accent-bar"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-20 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-stone-900 text-stone-50 text-xs font-medium px-4 py-2.5 rounded shadow-lg">
@@ -139,7 +195,7 @@
   <div id="mapTooltip" class="bg-stone-900/95 text-stone-50 text-xs rounded px-3 py-2 shadow-lg max-w-xs border border-stone-700"></div>
 
   <!-- Masthead -->
-  <header class="bg-white border-b border-stone-200">
+  <header class="dashboard-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3">
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div class="flex items-start gap-3.5">
@@ -163,10 +219,10 @@
               </span>
             </div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 leading-tight mt-0.5">
-              Data Publik Asesmen Nasional (PAUD–SMA/SMK/MA)
+              Rapor Pendidikan Indonesia
             </h1>
             <p class="text-xs text-stone-500 mt-0.5">
-              799.752 responden · 244.868 PAUD (2024–2025) &amp; 554.884 SD–SMA/SMK/MA (2021–2025) · 49 berkas mikrodata resmi
+              Data Publik Asesmen Nasional (PAUD–SMA/SMK/MA) · 799.752 responden · 49 berkas mikrodata resmi
             </p>
           </div>
         </div>
@@ -214,6 +270,11 @@
             </select>
           </div>
           <div id="google_translate_element" class="hidden" aria-hidden="true"></div>
+          <button id="btnThemeToggle" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition cursor-pointer" title="Ganti mode Siang / Malam">
+            <svg id="iconSun" class="w-3.5 h-3.5 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg id="iconMoon" class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span id="themeToggleLabel">Malam</span>
+          </button>
           <button id="btnOpenAbout" type="button" class="text-xs font-medium px-3 py-2 rounded border border-stone-300 bg-white text-stone-700 hover:bg-stone-50">
             Tentang
           </button>
@@ -227,7 +288,7 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-2 sm:gap-5 mt-4 -mb-px overflow-x-auto" aria-label="Navigasi dasbor">
+      <nav class="nav-rail flex items-center gap-1 sm:gap-1.5 mt-4 overflow-x-auto" aria-label="Navigasi dasbor">
         <button type="button" class="tab-btn active whitespace-nowrap text-xs sm:text-sm py-2.5 px-1" data-tab="pulse">
           1. Peta &amp; Tren Nasional
         </button>
@@ -256,7 +317,7 @@
     <!-- ==================== VIEW 1: PETA NUSANTARA & TREN NASIONAL ==================== -->
     <section id="view-pulse" class="space-y-5">
       <!-- Plain-Language National Overview for Lay Readers -->
-      <div class="editorial-card p-4 sm:p-5 border-l-[3px] border-l-[#9B1C26]">
+      <div class="editorial-card p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-2.5">
           <h2 class="text-sm sm:text-base font-bold text-stone-900">
             Gambaran Besar Pendidikan Indonesia (2021–2025)
@@ -264,19 +325,19 @@
           <span class="text-[11px] text-stone-500">Ringkasan bahasa sederhana dari 799.752 responden PAUD–SMA/SMK/MA</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs text-stone-700 leading-relaxed">
-          <div class="bg-stone-50/70 border border-stone-200/80 rounded p-3">
+          <div class="bento-tile bento-mint">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#1D4E89] mb-1">1. Sekolah Makin Adaptif</div>
             Penerapan Kurikulum Merdeka melonjak dari di bawah 5% (2021) menjadi <strong class="tnum text-stone-900">89,7%</strong> di SD/MI dan <strong class="tnum text-stone-900">73,9%</strong> di SMP/MTs pada 2025, seiring menguatnya visi-misi sekolah (+15 hingga +18 poin di seluruh wilayah).
           </div>
-          <div class="bg-stone-50/70 border border-stone-200/80 rounded p-3">
+          <div class="bento-tile bento-amber">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#D97706] mb-1">2. PR Wilayah &amp; Numerasi</div>
             Indonesia Barat (<span class="tnum font-semibold">71,9</span>) dan Tengah (<span class="tnum font-semibold">70,9</span>) masih unggul <span class="tnum font-semibold">6,4</span> poin atas Indonesia Timur (<span class="tnum font-semibold">65,5</span>). Di jenjang SMA/SMK/MA, Numerasi (<strong class="tnum text-stone-900">56,2</strong>) masih tertinggal dibanding Literasi (<strong class="tnum text-stone-900">67,1</strong>).
           </div>
-          <div class="bg-stone-50/70 border border-stone-200/80 rounded p-3">
+          <div class="bento-tile bento-lavender">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#15803D] mb-1">3. Potret PAUD (2024–2025)</div>
             Dari 244.868 pendidik &amp; kepala PAUD, sikap toleransi (<span class="tnum font-semibold">≈90</span>) dan disiplin positif (<span class="tnum font-semibold">≈87</span>) sudah sangat kuat, tetapi perencanaan, asesmen, dan perhatian pendidik (<span class="tnum font-semibold">49–65</span>) masih perlu penguatan.
           </div>
-          <div class="bg-stone-50/70 border border-stone-200/80 rounded p-3">
+          <div class="bento-tile bento-rose">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#9B1C26] mb-1">4. Beda Sudut Pandang</div>
             Kepala sekolah, guru, dan siswa kerap merasakan suasana sekolah secara berbeda. Membandingkan ketiganya membantu sekolah menemukan titik buta dan fokus perbaikan yang lebih tepat.
           </div>
@@ -895,7 +956,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-200">
         <div>
           <div class="text-[10px] font-semibold uppercase tracking-widest text-[#9B1C26]">Panduan Singkat Pengguna</div>
-          <h2 id="aboutModalTitle" class="text-base font-bold text-stone-900">Tentang Observatorium Pendidikan Indonesia</h2>
+          <h2 id="aboutModalTitle" class="text-base font-bold text-stone-900">Tentang Rapor Pendidikan Indonesia</h2>
         </div>
         <button id="btnCloseAboutX" type="button" class="text-stone-400 hover:text-stone-800 text-lg leading-none px-2 py-1" aria-label="Tutup panduan">&times;</button>
       </div>
@@ -1510,12 +1571,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
           plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
           scales: {
             y: {
-              title: { display: true, text: isProp ? "Persentase Sekolah (%)" : "Rerata Skor Indikator (Skala 0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: isProp ? "Persentase Sekolah (%)" : "Rerata Skor Indikator (Skala 0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             x: {
-              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -1549,12 +1610,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
           scales: {
             y: {
               beginAtZero: true,
-              title: { display: true, text: isProp ? "Selisih Persentase (%)" : "Selisih Skor (Poin)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: isProp ? "Selisih Persentase (%)" : "Selisih Skor (Poin)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             x: {
-              title: { display: true, text: "Tahun Perbandingan", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Tahun Perbandingan", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -1592,12 +1653,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
             y: {
               beginAtZero: true,
               max: 100,
-              title: { display: true, text: "Persentase Sekolah (%)", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Persentase Sekolah (%)", color: getAxisColor(), font: { size: 11, weight: "600" } },
               ticks: { callback: v => v + "%", font: { size: 11 } },
-              grid: { color: "#F0EEE9" },
+              grid: { color: getGridColor() },
             },
             x: {
-              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -1790,12 +1851,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
           plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
           scales: {
             y: {
-              title: { display: true, text: "Rerata Skor Persepsi (0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: "Rerata Skor Persepsi (0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             x: {
-              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -1957,8 +2018,8 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
             },
           },
           scales: {
-            x: { title: { display: true, text: xMeta.label, color: "#57534E", font: { size: 11, weight: "600" } }, grid: { color: "#F0EEE9" }, ticks: { font: { size: 11 } } },
-            y: { title: { display: true, text: yMeta.label, color: "#57534E", font: { size: 11, weight: "600" } }, grid: { color: "#F0EEE9" }, ticks: { font: { size: 11 } } },
+            x: { title: { display: true, text: xMeta.label, color: getAxisColor(), font: { size: 11, weight: "600" } }, grid: { color: getGridColor() }, ticks: { font: { size: 11 } } },
+            y: { title: { display: true, text: yMeta.label, color: getAxisColor(), font: { size: 11, weight: "600" } }, grid: { color: getGridColor() }, ticks: { font: { size: 11 } } },
           },
         },
       });
@@ -2141,12 +2202,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
           plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
           scales: {
             y: {
-              title: { display: true, text: "Rerata Skor Siswa (Skala 0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: "Rerata Skor Siswa (Skala 0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             x: {
-              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Tahun Asesmen (2021–2025)", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -2189,12 +2250,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
             x: {
               beginAtZero: true,
               max: 100,
-              title: { display: true, text: "Rerata Skor Siswa (Skala 0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: "Rerata Skor Siswa (Skala 0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             y: {
-              title: { display: true, text: "Subdomain Literasi & Numerasi", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Subdomain Literasi & Numerasi", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 11 } },
             },
@@ -2379,12 +2440,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
             y: {
               beginAtZero: true,
               max: 100,
-              title: { display: true, text: "Rerata Skor Indikator (Skala 0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: "Rerata Skor Indikator (Skala 0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             x: {
-              title: { display: true, text: "Subkelompok Satuan PAUD", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Subkelompok Satuan PAUD", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 10 } },
             },
@@ -2421,12 +2482,12 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
             x: {
               beginAtZero: true,
               max: 100,
-              title: { display: true, text: "Rerata Skor Dimensi (Skala 0–100)", color: "#57534E", font: { size: 11, weight: "600" } },
-              grid: { color: "#F0EEE9" },
+              title: { display: true, text: "Rerata Skor Dimensi (Skala 0–100)", color: getAxisColor(), font: { size: 11, weight: "600" } },
+              grid: { color: getGridColor() },
               ticks: { font: { size: 11 } },
             },
             y: {
-              title: { display: true, text: "Dimensi Mutu PAUD", color: "#57534E", font: { size: 11, weight: "600" } },
+              title: { display: true, text: "Dimensi Mutu PAUD", color: getAxisColor(), font: { size: 11, weight: "600" } },
               grid: { display: false },
               ticks: { font: { size: 10 } },
             },
@@ -3008,6 +3069,54 @@ const INDONESIA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Featu
       renderActiveTab();
     });
   </script>
+  <!-- Day / Night Theme Controller + Chart.js Theme Sync -->
+  <script>
+    function isDarkTheme() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+    function getGridColor() { return isDarkTheme() ? "rgba(148, 163, 184, 0.14)" : "#E2E8F0"; }
+    function getAxisColor() { return isDarkTheme() ? "#94A3B8" : "#526074"; }
+    (function () {
+      const THEME_KEY = "rapor_pendidikan_theme";
+      const btn = document.getElementById("btnThemeToggle");
+      const iconSun = document.getElementById("iconSun");
+      const iconMoon = document.getElementById("iconMoon");
+      const label = document.getElementById("themeToggleLabel");
+      function applyTheme(theme, redraw) {
+        const dark = theme === "dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "dark"); }
+        else { document.documentElement.removeAttribute("data-theme"); }
+        if (iconSun && iconMoon && label) {
+          iconSun.classList.toggle("hidden", !dark);
+          iconMoon.classList.toggle("hidden", dark);
+          label.textContent = dark ? "Siang" : "Malam";
+        }
+        if (typeof Chart !== "undefined") {
+          Chart.defaults.color = dark ? "#CBD5E1" : "#475569";
+          Chart.defaults.borderColor = dark ? "rgba(148, 163, 184, 0.16)" : "#E2E8F0";
+          if (Chart.defaults.plugins && Chart.defaults.plugins.legend && Chart.defaults.plugins.legend.labels) {
+            Chart.defaults.plugins.legend.labels.color = dark ? "#E2E8F0" : "#334155";
+          }
+        }
+        try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (_) {}
+        if (redraw && typeof renderActiveTab === "function") { renderActiveTab(); }
+      }
+      let initial = "light";
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") initial = saved;
+      } catch (_) {}
+      applyTheme(initial, false);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          const next = isDarkTheme() ? "light" : "dark";
+          applyTheme(next, true);
+          if (typeof showToast === "function") {
+            showToast(next === "dark" ? "Mode Malam diaktifkan" : "Mode Siang diaktifkan");
+          }
+        });
+      }
+    })();
+  </script>
+
   <!-- World Languages Translator (Google Translate Website Translator) -->
   <script>
     (function () {
